@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>𝓜𝓲𝓴𝓻𝓸𝓴𝓸𝓼𝓶𝓸𝓼  2027 ✨</title>
+  <style>
+    :root {
+      --bg-top: #040614;
+      --bg-mid: #11153a;
+      --bg-bot: #23113d;
+      --gold: #ffe49e;
+      --lavender: #b892ff;
+      --rose: #ff7eb6;
+      --cyan: #7cf4ff;
+      --text: #fbf9ff;
+      --muted: #c9c6e8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 22%, var(--bg-mid), var(--bg-top) 60%, var(--bg-bot));
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      position: relative;
+      user-select: none;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .hud {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      background: rgba(11, 14, 38, 0.76);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(184, 146, 255, 0.4);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.42);
+    }
+
+    .audio-btn {
+      width: auto;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: rgba(184, 146, 255, 0.2);
+      color: var(--text);
+      border: 1px solid rgba(255, 228, 158, 0.45);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 24px;
+      left: 20px;
+      right: 20px;
+      z-index: 3;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(4, 6, 20, 0.74);
+      backdrop-filter: blur(6px);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #finalOverlay {
+      background: rgba(4, 6, 20, 0.46);
+      backdrop-filter: blur(2px);
+    }
+
+    .panel {
+      width: min(425px, 100%);
+      background: rgba(14, 16, 46, 0.92);
+      border: 1px solid rgba(184, 146, 255, 0.5);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 65px rgba(0,0,0,0.68), 0 0 44px rgba(184, 146, 255, 0.22);
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .year-glow {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, var(--gold), var(--lavender), var(--rose), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(184, 146, 255, 0.5));
+      margin-bottom: 2px;
+    }
+
+    .micro-tag {
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .panel h1 {
+      font-size: 1.45rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: var(--gold);
+    }
+
+    .panel p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #130c24;
+      background: linear-gradient(135deg, var(--gold), var(--lavender), var(--rose));
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(184, 146, 255, 0.32);
+      transition: transform 0.15s ease;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    /* Vinilo Mikrokosmos */
+    .vinyl-stage {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      margin: 6px auto 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl {
+      width: 172px;
+      height: 172px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #0c0d1a 0px,
+          #0c0d1a 3px,
+          #1d1936 4px,
+          #0b0c18 6px
+        );
+      border: 2px solid rgba(255, 228, 158, 0.32);
+      box-shadow: 0 0 32px rgba(184, 146, 255, 0.28), inset 0 0 22px rgba(0, 0, 0, 0.85);
+      display: grid;
+      place-items: center;
+      position: relative;
+      animation: spinVinyl 9s linear infinite;
+    }
+
+    .vinyl.paused {
+      animation-play-state: paused;
+    }
+
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 30deg,
+        transparent 0deg,
+        rgba(184, 146, 255, 0.22) 55deg,
+        transparent 110deg,
+        rgba(255, 228, 158, 0.18) 210deg,
+        transparent 270deg
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-label {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--gold), var(--lavender) 68%, #472878);
+      color: #120b24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      z-index: 2;
+      box-shadow: 0 0 12px rgba(255, 228, 158, 0.45);
+    }
+
+    .vinyl-hole {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #080914;
+      margin-top: 3px;
+    }
+
+    .tonearm {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      width: 58px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d8d4f0, var(--gold));
+      transform-origin: calc(100% - 6px) 50%;
+      transform: rotate(28deg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      z-index: 3;
+      transition: transform 0.45s ease;
+    }
+
+    .vinyl-stage.stopped .tonearm {
+      transform: rotate(6deg);
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ghost-btn {
+      background: rgba(184, 146, 255, 0.16);
+      color: var(--text);
+      border: 1px solid rgba(255, 228, 158, 0.35);
+      box-shadow: none;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+    }
+
+    /* Espacio para escribir debajo del vinilo */
+    .write-box {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 228, 158, 0.45);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .write-box label {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 146, 255, 0.35);
+      background: rgba(7, 9, 26, 0.78);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      padding: 10px 12px;
+      outline: none;
+      user-select: text;
+    }
+
+    textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(255, 228, 158, 0.18);
+    }
+
+    .write-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .status-msg {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      min-height: 1.1em;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    /* Tarjeta centrada con efecto de cohete */
+    .note-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(4, 6, 20, 0.36);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .note-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .note-card {
+      position: relative;
+      width: min(395px, 100%);
+      background: rgba(14, 16, 46, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 228, 158, 0.55);
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.68), 0 0 38px rgba(184, 146, 255, 0.24);
+      transform: translateY(68vh) scale(0.55);
+      opacity: 0;
+      transition: transform 0.48s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .note-card::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -36px;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 44px;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, var(--lavender), rgba(255, 228, 158, 0));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .note-backdrop.show .note-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .note-backdrop.show .note-card::before {
+      opacity: 0.9;
+      animation: trailFade 0.55s ease forwards;
+    }
+
+    @keyframes trailFade {
+      0% { height: 68px; opacity: 0.95; }
+      100% { height: 0; opacity: 0; }
+    }
+
+    .note-month {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .note-text {
+      font-size: 1.03rem;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .note-close {
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <div class="hud">
+    <div class="pill"> 𝓜𝓲𝓴𝓻𝓸𝓴𝓸𝓼𝓶𝓸𝓼 · 2027</div>
+    <div class="hud-right">
+      <button class="audio-btn" id="toggleAudioBtn" type="button">♪ On</button>
+      <div class="pill" id="counter">0 / 12 ⭐</div>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">En cada noche brilla un universo · Toca las estrellas</div>
+
+  <div class="note-backdrop" id="noteBackdrop">
+    <div class="note-card" id="noteCard">
+      <div class="note-month" id="noteMonth">Enero</div>
+      <div class="note-text" id="noteText"></div>
+      <button class="note-close" id="closeNoteBtn" type="button">Seguir viendo el cielo ✨</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="panel">
+      <div class="micro-tag">7 billion lights · 2027</div>
+      <div class="year-glow">𝓜𝓘𝓚𝓡𝓞𝓚𝓞𝓢𝓜𝓞𝓢 </div>
+      <h1>12 estrellas, un mismo universo</h1>
+      <p>
+        Toca cada estrella para lanzar un cohete con sonido de estrellas y descubrir un deseo.
+      </p>
+      <button id="startBtn" type="button">Encender el universo ✨</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="finalOverlay">
+      <div class="micro-tag">Side A · 2027</div>
+      <div class="year-glow">𝓜𝓘𝓚𝓡𝓞𝓚𝓞𝓢𝓜𝓞𝓢 </div>
+
+      <div class="vinyl-stage" id="vinylStage">
+        <div class="tonearm"></div>
+        <div class="vinyl" id="vinylDisc">
+          <div class="vinyl-label">
+            <span>2027</span>
+            <span>7B LIGHTS</span>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vinyl-actions">
+        <button class="ghost-btn" id="spinBtn" type="button">⏸ Pausar / Girar</button>
+        <button class="ghost-btn" id="replayBtn" type="button">🎆 Ver fuegos</button>
+      </div>
+
+            <div class="write-box">
+        <label>Dedicatoria para ti</label>
+        <p id="dedicationText" style="color: var(--text); font-size: 0.96rem; line-height: 1.6; margin: 0; white-space: pre-line;"></p>
+      </div>
+
+  </div>
+
+  <script>
+    const WISHES = [
+      { month: "Enero", text: "Que este año nos encuentre queriéndonos bonito, descubriendo nuevas versiones de nosotros y coleccionando momentos que algún día recordaremos con una sonrisa. Si hay algo que quiero repetir durante estos doce meses, es tenerte en mi vida 💗." },
+      { month: "Febrero", text: "Dicen que febrero es el mes del amor, pero yo creo que cualquier día puede ser especial cuando tengo a alguien como tú. Ojalá nunca nos falten los besos, los detalles inesperados y las razones para elegirnos." },
+      { month: "Marzo", text: "Así como florecen las flores, quiero que también florezca lo nuestro. Que aprendamos, que tengamos paciencia y que incluso en nuestros días difíciles encontremos la manera de cuidarnos." },
+      { month: "Abril", text: "Si abril trae días lluviosos, que nunca nos falten las ganas de refugiarnos el uno en el otro. Me gustaría compartir contigo esas tardes tranquilas en las que no hace falta hacer demasiado para sentirse feliz." },
+      { month: "Mayo", text: "Espero que nunca dejemos de encontrar magia en las cosas pequeñas: una conversación interminable, una risa inesperada, un mensaje de buenos días o simplemente saber que estamos el uno para el otro." },
+      { month: "Junio", text: "El año ya va por la mitad y todavía quedan tantas cosas por vivir. Quiero que sigamos construyendo nuestro pequeño universo, uno donde podamos ser nosotros mismos y sentirnos queridos." },
+      { month: "Julio", text: "Hay noches que parecen hechas para quedarse despierto hablando de cualquier cosa. Ojalá tengamos muchas de esas, porque hasta las conversaciones más absurdas se vuelven especiales cuando son contigo." },
+      { month: "Agosto", text: "Si pudiera pedir algo para este mes, sería conocerte un poquito más cada día. Descubrir tus pensamientos, tus sueños, tus manías y esas pequeñas cosas que te hacen ser tú." },
+      { month: "Septiembre", text: "No todos los días serán perfectos, pero me gustaría que nunca olvidáramos que estamos aprendiendo a querernos. Que sepamos escucharnos, comprendernos y encontrarnos incluso cuando las cosas se compliquen." },
+      { month: "Octubre", text: "Entre noches frescas, cielos misteriosos y hojas que cambian de color, sigo pensando que conocerte ha sido una de mis casualidades favoritas. Hay algo de ti que siempre consigue hacerme sonreír." },
+      { month: "Noviembre", text: "Cuando el año comienza a despedirse, quiero recordarte que no tienes que ser perfecto conmigo. Quiero conocer tus días buenos y los no tan buenos, acompañarte y que podamos encontrar tranquilidad siendo nosotros mismos." },
+      { month: "Diciembre", text: "Que el 2027 termine siendo un año lleno de momentos que nos hagan felices, sueños que podamos cumplir y experiencias que algún día recordemos con muchísimo cariño. Deseo que sigamos descubriéndonos, eligiéndonos y construyendo algo bonito, incluso en los días inesperados. Y cuando llegue diciembre, espero que podamos mirar atrás y decir: qué bonito fue compartir este año juntos." }
+    ];
+
+    const PALETTES = [
+      ["#ffe49e", "#b892ff", "#fff5d6"],
+      ["#ff7eb6", "#ffd6e8", "#c77dff"],
+      ["#7cf4ff", "#b892ff", "#e0fbfc"],
+      ["#c77dff", "#ffe49e", "#f3d5ff"],
+      ["#90f1ef", "#ff7eb6", "#ffe49e"]
+    ];
+
+    // ============================================================
+    // AUDIO: Arpegio Mikrokosmos + Explosiones mágicas tipo estrellas
+    // ============================================================
+    const NOTES = [261.63, 293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99, 880.00, 1046.50, 1174.66];
+    const STAR_SHIMMER_NOTES = [1046.50, 1318.51, 1567.98, 1760.00, 2093.00, 2349.32];
+    const AMBIENT_PATTERN = [
+      { f: 349.23, d: 0.45 },
+      { f: 440.00, d: 0.45 },
+      { f: 523.25, d: 0.45 },
+      { f: 659.25, d: 0.65 },
+      { f: 587.33, d: 0.45 },
+      { f: 440.00, d: 0.45 },
+      { f: 392.00, d: 0.55 },
+      { f: 523.25, d: 0.70 }
+    ];
+
+    let audioCtx = null;
+    let shimmerBuffer = null;
+    let audioEnabled = true;
+    let ambientTimer = null;
+    let ambientStep = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!shimmerBuffer) {
+        const length = Math.floor(audioCtx.sampleRate * 0.48);
+        shimmerBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = shimmerBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, 2.2);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+      }
+    }
+
+    function playAmbientNote(freq, dur) {
+      if (!audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 2.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur * 2.5);
+
+      const pad = audioCtx.createOscillator();
+      const padGain = audioCtx.createGain();
+      pad.type = "triangle";
+      pad.frequency.setValueAtTime(freq * 0.5, now);
+      padGain.gain.setValueAtTime(0.0001, now);
+      padGain.gain.exponentialRampToValueAtTime(0.022, now + 0.25);
+      padGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 2.8);
+      pad.connect(padGain);
+      padGain.connect(audioCtx.destination);
+      pad.start(now);
+      pad.stop(now + dur * 2.9);
+    }
+
+    function startAmbient() {
+      ensureAudio();
+      if (ambientTimer) return;
+      const tick = () => {
+        const item = AMBIENT_PATTERN[ambientStep % AMBIENT_PATTERN.length];
+        playAmbientNote(item.f, item.d);
+        ambientStep++;
+        ambientTimer = setTimeout(tick, item.d * 1000);
+      };
+      tick();
+    }
+
+    // Sonido mágico tipo campanitas/estrellas al estallar cada cohete
+    function playStarBurst(intensity = 1) {
+      if (!audioEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+
+      // Brisa cristalina filtrada en agudos
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = shimmerBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.setValueAtTime(2600, now);
+      const nGain = audioCtx.createGain();
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.exponentialRampToValueAtTime(0.075 * intensity, now + 0.02);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(audioCtx.destination);
+      noise.start(now);
+      noise.stop(now + 0.48);
+
+      // Cascada de 3-4 notas de estrella (celesta)
+      const hits = intensity > 1 ? 4 : 3;
+      for (let i = 0; i < hits; i++) {
+        const t = now + i * 0.045 + Math.random() * 0.025;
+        const freq = STAR_SHIMMER_NOTES[Math.floor(Math.random() * STAR_SHIMMER_NOTES.length)];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.015, t + 0.35);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.075 * intensity, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.56);
+      }
+    }
+
+    function playChime(index) {
+      if (!audioEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(NOTES[index % NOTES.length], now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.3);
+    }
+
+    // ============================================================
+    // VISUALES
+    // ============================================================
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+    const counterEl = document.getElementById("counter");
+    const hintEl = document.getElementById("hint");
+    const noteBackdrop = document.getElementById("noteBackdrop");
+    const noteMonth = document.getElementById("noteMonth");
+    const noteText = document.getElementById("noteText");
+    const startOverlay = document.getElementById("startOverlay");
+    const finalOverlay = document.getElementById("finalOverlay");
+    const toggleAudioBtn = document.getElementById("toggleAudioBtn");
+    const vinylStage = document.getElementById("vinylStage");
+    const vinylDisc = document.getElementById("vinylDisc");
+    const statusMsg = document.getElementById("statusMsg");
+
+  const MY_DEDICATION = `De todos los universos que podrían existir, me hace feliz coincidir contigo en este. Quizá cada uno tenga su propia galaxia, sus propias estrellas y sus propias historias, pero me gusta pensar que, de alguna manera, nuestras luces encontraron la forma de reconocerse. No quiero que dejes de brillar por mí, quiero verte brillar siendo tú. Y si alguna noche todo parece demasiado oscuro, espero poder ser una pequeña luz que te recuerde lo maravilloso que es que existas. 💗
+.𖥔 ݁ ˖ִ ࣪⚝₊ ⊹˚
+✮⋆˙
+ִ࿐𝄞𝄢℘  𝓜𝓘𝓚𝓡𝓞𝓚𝓞𝓢𝓜𝓞𝓢  ▶︎ •၊၊||၊|။|||᭪༊
+✮⋆˙
+.𖥔 ݁ ˖ִ ࣪⚝₊ ⊹˚ `;
+const dedicationText = document.getElementById("dedicationText");
+if (dedicationText) dedicationText.textContent = MY_DEDICATION;
+
+
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    let bgStars = [];
+    let mainStars = [];
+    let unlockedOrder = [];
+    let rockets = [];
+    let particles = [];
+    let finaleActive = false;
+    let pendingFinaleAfterNote = false;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      bgStars = Array.from({ length: 150 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.5 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025,
+        tint: Math.random() > 0.65 ? "184,146,255" : Math.random() > 0.4 ? "255,228,158" : "255,255,255"
+      }));
+      layoutMainStars();
+    }
+
+    function layoutMainStars() {
+      const cx = w / 2;
+      const cy = h * 0.44;
+      const scale = Math.min(w, h) * 0.025;
+      const points = [];
+      for (let i = 0; i < 12; i++) {
+        const t = (Math.PI * 2 * i) / 12;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        points.push({ x: cx + hx * scale * 0.9, y: cy + hy * scale * 0.9 });
+      }
+      if (mainStars.length === 0) {
+        mainStars = points.map((p, i) => ({ ...p, id: i, unlocked: false, pulse: Math.random() * Math.PI * 2 }));
+      } else {
+        mainStars.forEach((s, i) => { s.x = points[i].x; s.y = points[i].y; });
+      }
+    }
+
+    function launchRocket(tx, ty, palette = PALETTES[Math.floor(Math.random() * PALETTES.length)], opts = {}) {
+      const sx = tx + (Math.random() - 0.5) * 90;
+      const sy = h + 10;
+      const frames = 26 + Math.random() * 12;
+      rockets.push({
+        x: sx, y: sy, tx, ty,
+        vx: (tx - sx) / frames,
+        vy: (ty - sy) / frames,
+        framesLeft: frames,
+        palette,
+        trail: [],
+        starIndex: opts.starIndex ?? null
+      });
+    }
+
+    function explode(x, y, palette, big = false) {
+      playStarBurst(big ? 1.15 : 0.9);
+      const count = big ? 76 : 52;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = (big ? 2.2 : 1.5) + Math.random() * (big ? 4.8 : 3.4);
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.014,
+          size: big ? 2.8 : 2.1,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          trail: []
+        });
+      }
+    }
+
+    function showCenteredWish(index) {
+      noteMonth.textContent = WISHES[index].month;
+      noteText.textContent = WISHES[index].text;
+      noteBackdrop.classList.remove("show");
+      void noteBackdrop.offsetWidth;
+      noteBackdrop.classList.add("show");
+      hintEl.style.opacity = "0";
+      playStarBurst(0.45);
+    }
+
+    function closeNote() {
+      noteBackdrop.classList.remove("show");
+      if (pendingFinaleAfterNote) {
+        pendingFinaleAfterNote = false;
+        setTimeout(() => finalOverlay.classList.remove("hidden"), 250);
+      }
+    }
+
+    function startFinale() {
+      if (finaleActive) return;
+      finaleActive = true;
+      setInterval(() => {
+        const rx = w * (0.12 + Math.random() * 0.76);
+        const ry = h * (0.12 + Math.random() * 0.45);
+        launchRocket(rx, ry);
+      }, 780);
+    }
+
+    function handleTap(clientX, clientY) {
+      if (!startOverlay.classList.contains("hidden") || !finalOverlay.classList.contains("hidden")) return;
+      if (noteBackdrop.classList.contains("show")) return;
+
+      let closest = null;
+      let minDist = 44;
+      for (const s of mainStars) {
+        const d = Math.hypot(clientX - s.x, clientY - s.y);
+        if (d < minDist) { minDist = d; closest = s; }
+      }
+
+      if (closest) {
+        playChime(closest.id);
+        const pal = PALETTES[closest.id % PALETTES.length];
+        launchRocket(closest.x, closest.y, pal, { starIndex: closest.id });
+
+        if (!closest.unlocked) {
+          closest.unlocked = true;
+          unlockedOrder.push(closest);
+          counterEl.textContent = `${unlockedOrder.length} / 12 ⭐`;
+          if (unlockedOrder.length === 12) {
+            startFinale();
+            pendingFinaleAfterNote = true;
+          }
+        }
+      } else {
+        launchRocket(clientX, clientY);
+      }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => handleTap(e.clientX, e.clientY));
+    document.getElementById("closeNoteBtn").addEventListener("click", closeNote);
+    noteBackdrop.addEventListener("pointerdown", (e) => {
+      if (e.target === noteBackdrop) closeNote();
+    });
+
+    toggleAudioBtn.addEventListener("click", () => {
+      audioEnabled = !audioEnabled;
+      toggleAudioBtn.textContent = audioEnabled ? "♪ On" : "♪ Off";
+      if (audioEnabled) startAmbient();
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      startOverlay.classList.add("hidden");
+      startAmbient();
+      playChime(0);
+      launchRocket(w * 0.28, h * 0.25);
+      launchRocket(w * 0.72, h * 0.28);
+    });
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      vinylDisc.classList.toggle("paused");
+      vinylStage.classList.toggle("stopped");
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      finalOverlay.classList.add("hidden");
+    });
+
+      
+    function loop() {
+      ctx.fillStyle = "rgba(4, 6, 20, 0.22)";
+      ctx.fillRect(0, 0, w, h);
+
+      for (const b of bgStars) {
+        b.phase += b.speed;
+        const a = 0.25 + (Math.sin(b.phase) * 0.5 + 0.5) * 0.72;
+        ctx.fillStyle = `rgba(${b.tint},${a})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        }
+      if (unlockedOrder.length > 1) {
+        ctx.strokeStyle = "rgba(255, 228, 158, 0.62)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(unlockedOrder[0].x, unlockedOrder[0].y);
+        for (let i = 1; i < unlockedOrder.length; i++) {
+          ctx.lineTo(unlockedOrder[i].x, unlockedOrder[i].y);
+        }
+        if (unlockedOrder.length === 12) ctx.closePath();
+        ctx.stroke();
+      }
+
+      for (const s of mainStars) {
+        s.pulse += 0.045;
+        const glow = s.unlocked ? 21 + Math.sin(s.pulse) * 5 : 12 + Math.sin(s.pulse) * 3;
+        const r = s.unlocked ? 6.8 : 5.2;
+
+        const grad = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, glow);
+        if (s.unlocked) {
+          grad.addColorStop(0, "rgba(255, 228, 158, 0.96)");
+          grad.addColorStop(0.5, "rgba(184, 146, 255, 0.42)");
+          grad.addColorStop(1, "rgba(184, 146, 255, 0)");
+        } else {
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+          grad.addColorStop(1, "rgba(184, 146, 255, 0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, glow, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = s.unlocked ? "#ffe49e" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 8) r.trail.shift();
+        r.x += r.vx; r.y += r.vy; r.framesLeft--;
+
+        ctx.strokeStyle = r.palette[0];
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        r.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (r.framesLeft <= 0) {
+          explode(r.x, r.y, r.palette, finaleActive);
+          if (r.starIndex !== null) showCenteredWish(r.starIndex);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 5) p.trail.shift();
+        p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.vx *= 0.985; p.alpha -= p.decay;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size * 0.7;
+        ctx.beginPath();
+        p.trail.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    loop();
+  </script>
+</body>
+</html>
